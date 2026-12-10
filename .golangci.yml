@@ -1,27 +1,17 @@
-linters-settings:
-    golint:
-        min-confidence: 0.1
-    goimports:
-        local-prefixes: github.com/spf13/viper
+version: "2"
 
 linters:
-    enable-all: true
-    disable:
-        - funlen
-        - maligned
-
-        # TODO: fix me
-        - wsl
-        - gochecknoinits
-        - gosimple
-        - gochecknoglobals
-        - errcheck
-        - lll
-        - godox
-        - scopelint
-        - gocyclo
-        - gocognit
-        - gocritic
-
-service:
-    golangci-lint-version: 1.21.x
+  default: standard
+  disable:
+    # TODO: fix existing violations and re-enable
+    - errcheck
+  settings:
+    staticcheck:
+      checks:
+        - all
+        # TODO: fix existing violations and re-enable
+        - "-S1*"
+        - "-QF*"
+        - "-SA1019"
+        - "-SA9003"
+        - "-ST1*"
