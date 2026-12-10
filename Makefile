@@ -16,7 +16,7 @@ endif
 
 # Dependency versions
 GOTESTSUM_VERSION = 0.4.0
-GOLANGCI_VERSION = 1.21.0
+GOLANGCI_VERSION = 2.11.4
 
 # Add the ability to override some variables
 # Use with care
