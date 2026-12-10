@@ -1,0 +1,3 @@
+*                       @dronedeploy/iam-eng-embodied-ai @dronedeploy/iam-cloud-robotics
+/.github/               @dronedeploy/iam-eng-ops @dronedeploy/iam-eng-industrial-inspection
+/.github/CODEOWNERS     @dronedeploy/iam-eng-ops
