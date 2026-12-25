@@ -1457,6 +1457,11 @@ func (v *Viper) writeConfig(filename string, force bool) error {
 	if v.config == nil {
 		v.config = make(map[string]interface{})
 	}
+	// Marshal before opening the file so a failure does not truncate it.
+	var buf bytes.Buffer
+	if err := v.marshalWriter(&buf, configType); err != nil {
+		return err
+	}
 	flags := os.O_CREATE | os.O_TRUNC | os.O_WRONLY
 	if !force {
 		flags |= os.O_EXCL
@@ -1467,7 +1472,7 @@ func (v *Viper) writeConfig(filename string, force bool) error {
 	}
 	defer f.Close()
 
-	if err := v.marshalWriter(f, configType); err != nil {
+	if _, err := f.Write(buf.Bytes()); err != nil {
 		return err
 	}
 
@@ -1563,7 +1568,10 @@ func (v *Viper) unmarshalReader(in io.Reader, c map[string]interface{}) error {
 }
 
 // Marshal a map into Writer.
-func (v *Viper) marshalWriter(f afero.File, configType string) error {
+func (v *Viper) marshalWriter(f interface {
+	io.Writer
+	io.StringWriter
+}, configType string) error {
 	c := v.AllSettings()
 	switch configType {
 	case "json":
@@ -1619,7 +1627,15 @@ func (v *Viper) marshalWriter(f afero.File, configType string) error {
 		}
 
 	case "toml":
-		t, err := toml.TreeFromMap(c)
+		// go-toml panics on lists TOML cannot represent (mixed types, nulls).
+		t, err := func() (t *toml.Tree, err error) {
+			defer func() {
+				if r := recover(); r != nil {
+					err = fmt.Errorf("cannot convert to TOML: %v", r)
+				}
+			}()
+			return toml.TreeFromMap(c)
+		}()
 		if err != nil {
 			return ConfigMarshalError{err}
 		}
