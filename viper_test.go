@@ -1551,6 +1551,34 @@ func TestWriteConfigTOML(t *testing.T) {
 	}
 }
 
+func TestWriteConfigTOMLUnrepresentableList(t *testing.T) {
+	testCases := map[string][]interface{}{
+		"null first":      {nil, 1},
+		"map then scalar": {map[string]interface{}{"a": 1}, 2},
+		"int then float":  {1, 2.5},
+		"int then string": {1, "a"},
+	}
+	for name, list := range testCases {
+		t.Run(name, func(t *testing.T) {
+			fs := afero.NewMemMapFs()
+			original := []byte("key = \"original\"\n")
+			require.NoError(t, afero.WriteFile(fs, "c.toml", original, 0644))
+
+			v := New()
+			v.SetFs(fs)
+			v.Set("list", list)
+
+			err := v.WriteConfigAs("c.toml")
+			require.Error(t, err)
+			assert.IsType(t, ConfigMarshalError{}, err)
+
+			got, err := afero.ReadFile(fs, "c.toml")
+			require.NoError(t, err)
+			assert.Equal(t, original, got)
+		})
+	}
+}
+
 func TestWriteConfigDotEnv(t *testing.T) {
 	fs := afero.NewMemMapFs()
 	testCases := map[string]struct {
